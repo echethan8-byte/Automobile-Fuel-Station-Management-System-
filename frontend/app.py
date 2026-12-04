@@ -248,14 +248,14 @@ class FuelStationApp:
             self.on_dispenser_change
         )
 
-        ttk.Label(form, text="Start Reading").grid(
+        ttk.Label(form, text="Start Reading (1000 = 1L)").grid(
             row=1, column=0, padx=10, pady=10
         )
 
         self.start_reading = ttk.Entry(form, width=20)
         self.start_reading.grid(row=1, column=1)
 
-        ttk.Label(form, text="End Reading").grid(
+        ttk.Label(form, text="End Reading (1000 = 1L)").grid(
             row=1, column=2, padx=10
         )
 
@@ -541,33 +541,11 @@ class FuelStationApp:
 
     def load_last_reading(self):
 
-        name = self.dispenser.get()
-
-        if not name:
+        if not self.dispenser.get():
             return
 
-        connection = get_connection()
-
-        try:
-            row = connection.execute(
-                """
-                SELECT d.end_reading
-                FROM daily_readings d
-                JOIN nozzles n ON d.nozzle_id = n.nozzle_id
-                WHERE n.dispenser_name = ?
-                ORDER BY d.reading_id DESC
-                LIMIT 1
-                """,
-                (name,)
-            ).fetchone()
-        finally:
-            connection.close()
-
         self.start_reading.delete(0, tk.END)
-        self.start_reading.insert(
-            0,
-            str(row[0]) if row else "0"
-        )
+        self.start_reading.insert(0, "0")
 
         self.calculate_sale()
 
@@ -581,7 +559,7 @@ class FuelStationApp:
             if start < 0 or end <= start or price <= 0:
                 raise ValueError
 
-            liters = end - start
+            liters = (end - start) / 1000.0
             total = liters * price
 
             self.calculation_label.config(

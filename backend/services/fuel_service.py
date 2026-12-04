@@ -33,7 +33,7 @@ def record_fuel_sale(
     if not shift_name or not shift_name.strip():
         raise ValueError("Please select a shift.")
 
-    liters_dispensed = end_reading - start_reading
+    liters_dispensed = (end_reading - start_reading) / 1000.0
     total_sales_amount = liters_dispensed * fuel_price
 
     connection = get_connection()
@@ -57,32 +57,6 @@ def record_fuel_sale(
             raise ValueError("Selected nozzle was not found.")
 
         tank_id, fuel_type, current_stock = nozzle
-
-        # Check the previous meter reading
-        previous = connection.execute(
-            """
-            SELECT end_reading
-            FROM daily_readings
-            WHERE nozzle_id = ?
-            ORDER BY reading_id DESC
-            LIMIT 1
-            """,
-            (nozzle_id,)
-        ).fetchone()
-
-        if previous is not None:
-            previous_end = float(previous[0])
-
-            if not math.isclose(
-                start_reading,
-                previous_end,
-                rel_tol=0,
-                abs_tol=0.01
-            ):
-                raise ValueError(
-                    f"Start reading must match the previous end reading "
-                    f"({previous_end:.2f})."
-                )
 
         # Check available stock
         if liters_dispensed > current_stock:
