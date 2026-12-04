@@ -1,0 +1,17 @@
+﻿AUTOMOBILE FUEL STATION
+Financial Sales Report
+From Date,2026-11-01
+To Date,2026-11-24
+
+SALES OVERVIEW
+Total Litres Sold,300.0
+Total Revenue,32000.0
+Number of Sales,2
+
+FUEL-WISE SALES
+Fuel Type,Litres Sold,Revenue
+Petrol,300.0,32000.0
+
+SHIFT-WISE SALES
+Shift,Litres Sold,Revenue,Number of Sales
+Morning,300.0,32000.0,2
